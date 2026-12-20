@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.0.1](https://github.com/pnosolutions/cloudflare-sts/compare/v0.23.2...v0.0.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **sdk:** set raw_response_operations for openapi-to-rust 0.26 ([34b4cc4](https://github.com/pnosolutions/cloudflare-sts/commit/34b4cc4656f7c5c1fe9551b4b3de8f5c55223119))
+
+
+### Miscellaneous Chores
+
+* release 0.0.1 ([c7c4c84](https://github.com/pnosolutions/cloudflare-sts/commit/c7c4c843ae422e40f36093af89e4e91b2c7576d9))
+
 ## [0.23.2](https://github.com/cf-contrib/cloudflare-sts/compare/v0.23.1...v0.23.2) (2026-11-19)
 
 
