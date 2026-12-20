@@ -1,6 +1,6 @@
 name: cloudflare-sts
 description: Exchange a GitHub OIDC token for a short-lived Cloudflare API token and/or R2 credentials
-author: cf-contrib
+author: pnosolutions
 branding:
   icon: cloud
   color: orange
