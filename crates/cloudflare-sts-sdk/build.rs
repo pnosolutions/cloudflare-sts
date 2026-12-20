@@ -40,6 +40,8 @@ fn main() -> Result<(), Box<dyn Error>> {
                 "tag:TokenService".to_string(),
                 "tag:DiscoveryService".to_string(),
             ],
+            // Every operation returns its typed response enum, as before 0.26.
+            raw_response_operations: Vec::new(),
             prune_models: false,
             validation: ServerValidationSection {
                 max_body_bytes: MAX_BODY_BYTES,
