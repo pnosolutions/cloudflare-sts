@@ -7,7 +7,7 @@
 
 ```hcl
 module "cloudflare_sts_api" {
-  source = "git::https://github.com/pnosolutions/cloudflare-sts.git//deployment/terraform?ref=v0.23.2" # x-release-please-version
+  source = "git::https://github.com/pnosolutions/cloudflare-sts.git//deployment/terraform?ref=v0.0.1" # x-release-please-version
 
   account_id              = var.account_id
   hostname                = "cloudflare-sts-api.example.workers.dev"
@@ -319,7 +319,7 @@ the artifacts, check the release's build provenance, then set `checksums_sha256`
 to the SHA-256 of the `SHA256SUMS` you checked:
 
 ```sh
-gh release download v0.23.2 --repo pnosolutions/cloudflare-sts --dir release # x-release-please-version
+gh release download v0.0.1 --repo pnosolutions/cloudflare-sts --dir release # x-release-please-version
 for file in release/*; do
   gh attestation verify "$file" --repo pnosolutions/cloudflare-sts \
     --signer-workflow pnosolutions/cloudflare-sts/.github/workflows/ci.yml \
