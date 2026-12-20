@@ -9,24 +9,29 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      # To start CI on the pull request: one opened or pushed with GITHUB_TOKEN
+      # triggers no workflow run, but a workflow_dispatch is exempt.
+      actions: write
     timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-      - name: Generate App token
-        id: app-token
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ vars.APP_CLIENT_ID }}
-          private-key: ${{ secrets.APP_PRIVATE_KEY }}
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@v23
+      # No token: the pull request is opened with GITHUB_TOKEN. Needs "Allow
+      # GitHub Actions to create and approve pull requests" in the repository's
+      # Actions settings.
       - name: Update root flake.lock
+        id: update
         uses: nixos-contrib/nix-update@v1
         with:
-          token: ${{ steps.app-token.outputs.token }}
+          branch: nix-update
           pr-title: "chore(flake): update flake.lock"
           pr-labels: |
             dependencies
-            auto-merge
           commit-msg: "chore(flake): update flake.lock"
+      - name: Run CI on the Pull Request
+        if: contains(fromJSON('["created", "updated"]'), steps.update.outputs.pull-request-operation)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref nix-update

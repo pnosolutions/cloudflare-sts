@@ -7,7 +7,7 @@
 
 ```hcl
 module "cloudflare_sts_api" {
-  source = "git::https://github.com/cf-contrib/cloudflare-sts.git//deployment/terraform?ref=v0.23.2" # x-release-please-version
+  source = "git::https://github.com/pnosolutions/cloudflare-sts.git//deployment/terraform?ref=v0.23.2" # x-release-please-version
 
   account_id              = var.account_id
   hostname                = "cloudflare-sts-api.example.workers.dev"
@@ -313,12 +313,26 @@ version in your workflows on the same release.
 
 A release has the Worker's two modules, `index.js` and the wasm (as base64 text,
 `index_bg.wasm.base64`), and a `SHA256SUMS` of them. The plan
-fails if a download doesn't match `SHA256SUMS`. To pin the artifacts too, set
-`checksums_sha256` to the SHA-256 of the release's `SHA256SUMS`:
+fails if a download doesn't match `SHA256SUMS`. That only catches a corrupted
+download: `SHA256SUMS` comes from the same release as the files it lists. To pin
+the artifacts, check the release's build provenance, then set `checksums_sha256`
+to the SHA-256 of the `SHA256SUMS` you checked:
 
 ```sh
-curl -fsSL https://github.com/cf-contrib/cloudflare-sts/releases/download/v0.23.2/SHA256SUMS | sha256sum # x-release-please-version
+gh release download v0.23.2 --repo pnosolutions/cloudflare-sts --dir release # x-release-please-version
+for file in release/*; do
+  gh attestation verify "$file" --repo pnosolutions/cloudflare-sts \
+    --signer-workflow pnosolutions/cloudflare-sts/.github/workflows/ci.yml \
+    --source-ref refs/heads/main
+done
+sha256sum release/SHA256SUMS # checksums_sha256
 ```
+
+Each attestation is signed for the workflow run that built the file, and names
+its commit. A file that was swapped after the release, or built anywhere else,
+fails `gh attestation verify`. Terraform can't check attestations itself, so
+the pinned `checksums_sha256` is what holds later plans to the files you
+verified.
 
 Set `release_tag = "latest"` to track the newest release instead.
 

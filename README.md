@@ -5,7 +5,7 @@
 > least-privilege Cloudflare API token, so no workflow stores a
 > `CLOUDFLARE_API_TOKEN` secret.
 
-[![CI](https://github.com/cf-contrib/cloudflare-sts/actions/workflows/ci.yml/badge.svg)](https://github.com/cf-contrib/cloudflare-sts/actions/workflows/ci.yml)
+[![CI](https://github.com/pnosolutions/cloudflare-sts/actions/workflows/ci.yml/badge.svg)](https://github.com/pnosolutions/cloudflare-sts/actions/workflows/ci.yml)
 [![Rust (edition 2024)](https://img.shields.io/badge/Rust-2024-black?logo=rust)](https://www.rust-lang.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Nix Flake](https://img.shields.io/badge/Nix-Flake-5277C3?logo=nixos&logoColor=white)](https://wiki.nixos.org/wiki/Flakes)
@@ -21,7 +21,7 @@ permissions:
   id-token: write
 
 steps:
-  - uses: cf-contrib/cloudflare-sts@v0.23.2 # x-release-please-version
+  - uses: pnosolutions/cloudflare-sts@v0.23.2 # x-release-please-version
     with:
       url: https://cloudflare-sts-api.example.com
       scopes: example-org/app:ci.deploy # one or more profiles, space-separated
@@ -30,8 +30,8 @@ steps:
 
 | | Ships as | What it is |
 |---|---|---|
-| [`action`](action) | `uses: cf-contrib/cloudflare-sts@<version>` | The GitHub Action, in JavaScript with no runtime dependencies. Gets the job's OIDC token, exports the minted Cloudflare token, and revokes it at job end. |
-| [`crates/cloudflare-sts-api`](crates/cloudflare-sts-api) | `index.js` + `index_bg.wasm.base64` in [Releases](https://github.com/cf-contrib/cloudflare-sts/releases) | The broker, a Cloudflare Worker written in Rust, in your account. Checks the OIDC token against your policy, and mints the Cloudflare token, R2 credentials or an Access service token. |
+| [`action`](action) | `uses: pnosolutions/cloudflare-sts@<version>` | The GitHub Action, in JavaScript with no runtime dependencies. Gets the job's OIDC token, exports the minted Cloudflare token, and revokes it at job end. |
+| [`crates/cloudflare-sts-api`](crates/cloudflare-sts-api) | `index.js` + `index_bg.wasm.base64` in [Releases](https://github.com/pnosolutions/cloudflare-sts/releases) | The broker, a Cloudflare Worker written in Rust, in your account. Checks the OIDC token against your policy, and mints the Cloudflare token, R2 credentials or an Access service token. |
 | [`crates/cloudflare-sts-sdk`](crates/cloudflare-sts-sdk) | A Rust crate in this workspace; not published | The broker's HTTP API: its [TypeSpec](crates/cloudflare-sts-sdk/openapi/sts/v1/stsv1.tsp), the OpenAPI document compiled from it, and the types, server traits and client generated from it; hand-written beside them, the health endpoints. The Worker builds on it. |
 | [`deployment/terraform`](deployment/terraform) | `//deployment/terraform?ref=<version>` | Deploys the released Worker with your policy, its bindings and its cron. |
 
@@ -100,7 +100,7 @@ crates/cloudflare-sts-api/tests/run.sh                                 # the bro
 (cd deployment/terraform && tofu test)                                   # the Terraform module
 ```
 
-Releases are cut by release-please from Conventional Commits. Each release is tagged `vX.Y.Z` and attaches the broker's `index.js`, `index_bg.wasm.base64` and their `SHA256SUMS`. Pin the action to a release tag or its commit SHA: before 1.0 there is no floating major tag, because minor releases may break.
+Releases are cut by release-please from Conventional Commits. Each release is tagged `vX.Y.Z` and attaches the broker's `index.js`, `index_bg.wasm.base64` and their `SHA256SUMS`, each with a signed SLSA build provenance attestation: check one with `gh attestation verify <file> --repo pnosolutions/cloudflare-sts` (see [Upgrading and pinning](deployment/terraform#upgrading-and-pinning)). Pin the action to a release tag or its commit SHA: before 1.0 there is no floating major tag, because minor releases may break.
 
 ## License
 
